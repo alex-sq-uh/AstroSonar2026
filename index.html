@@ -170,6 +170,17 @@
   .act.brk .time{background:#eef4fc;border-color:#cfd9e6}
   .act.brk .time b{color:var(--secondary)}
   .act.brk .nm{color:var(--secondary)}
+  /* reloj en vivo de la agenda */
+  .agenda-now{font-size:.82rem;font-weight:700;color:var(--text-muted);margin:-.3rem 0 .85rem;text-align:center}
+  .agenda-now b{color:var(--success)}
+  .act.past{opacity:.45}
+  .act.past .time{background:#f1f3f7;border-color:#e6eaf0}
+  .act.past .time b{color:#9aa6b4}
+  .act.past.fav .time{background:#f4f1e8}
+  .act.live{border-color:var(--success);box-shadow:0 0 0 2px rgba(39,174,96,.20)}
+  .act .now{display:none;align-items:center;gap:.32rem;font-size:.62rem;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:#1a7a45;background:#e7f3ec;border-radius:20px;padding:1px 8px}
+  .act .now::before{content:"";width:7px;height:7px;border-radius:50%;background:#27ae60;box-shadow:0 0 0 0 rgba(39,174,96,.6);animation:pulse 1.8s infinite}
+  .act.live .now{display:inline-flex}
   .stage-h .by{font-size:.7rem;font-weight:700;color:var(--text-muted)}
   .plan{list-style:none;margin:0;padding:0}
   .plan li{display:flex;align-items:center;gap:.55rem;padding:.34rem 0;border-bottom:1px solid var(--border);font-size:.92rem}
@@ -340,6 +351,7 @@
       <button id="tFav" class="on" onclick="setView('fav')">⭐ Nuestra selección</button>
       <button id="tAll" onclick="setView('all')">🎚️ Todo el cartel</button>
     </div>
+    <div class="agenda-now" id="agendaNow"></div>
     <div id="lineup"></div>
   </section>
 
@@ -557,8 +569,8 @@ var LINEUP = [
 
 /* Descansos del plan (solo aparecen en ⭐ Nuestra selección) */
 var BREAKS = [
-  { t:"21:30", label:"Descanso", note:"Antes de The Prodigy: agua, picar algo y recargar pilas." },
-  { t:"01:30", label:"Descanso", note:"Segundo respiro: hidrátate y a por Modeselektor → Amelie Lens." }
+  { t:"21:30", end:"22:00", label:"Descanso", note:"Antes de The Prodigy: agua, picar algo y recargar pilas." },
+  { t:"01:30", end:"02:00", label:"Descanso", note:"Segundo respiro: hidrátate y a por Modeselektor → Amelie Lens." }
 ];
 
 var ARTISTS = [
@@ -594,25 +606,30 @@ function tagHtml(t){
 /* minutos para ordenar: la madrugada (00:00–07:00) va DESPUÉS de la noche */
 function mins(t){ var p=String(t).split(":"); var h=+p[0], m=+p[1]; if(h<12) h+=24; return h*60+m; }
 
+/* fecha-hora absoluta del sábado 20 (00:00–07:00 cuentan ya como domingo 21) */
+function actDate(t){ var p=String(t).split(":"); var h=+p[0], m=+p[1]; var d=new Date(2026,5,20,h,m,0,0); if(h<12) d.setDate(d.getDate()+1); return d; }
+function stamps(s,e){ return ' data-s="'+actDate(s).getTime()+'" data-e="'+actDate(e).getTime()+'"'; }
+var NOWBADGE = '<span class="now">En marcha</span>';
+
 function timeBox(t,end){ return '<div class="time"><b>'+esc(t)+'</b>'+(end?'<span>'+esc(end)+'</span>':'')+'</div>'; }
 
 function actCard(a, showStage){
   var st = STAGES[a.stage] || { name:a.stage };
   var meta = a.role ? esc(a.role) : "";
   if(showStage) meta = '<b style="color:var(--primary)">'+esc(st.name)+'</b>'+(meta ? ' · '+meta : '');
-  return '<div class="act'+(a.fav?' fav':'')+'">'+
+  return '<div class="act'+(a.fav?' fav':'')+'"'+stamps(a.t,a.end)+'>'+
     timeBox(a.t, a.end)+
     '<div class="body">'+
-      '<div class="nm">'+(a.fav?'<span class="star">★</span> ':'')+esc(a.name)+' '+tagHtml(a.tag)+'</div>'+
+      '<div class="nm">'+(a.fav?'<span class="star">★</span> ':'')+esc(a.name)+' '+tagHtml(a.tag)+NOWBADGE+'</div>'+
       (meta ? '<div class="role">'+meta+'</div>' : '')+
     '</div></div>';
 }
 
 function breakCard(b){
-  return '<div class="act brk">'+
-    '<div class="time"><b>'+esc(b.t)+'</b></div>'+
+  return '<div class="act brk"'+stamps(b.t,b.end)+'>'+
+    timeBox(b.t, b.end)+
     '<div class="body">'+
-      '<div class="nm">💤 '+esc(b.label)+'</div>'+
+      '<div class="nm">💤 '+esc(b.label)+NOWBADGE+'</div>'+
       '<div class="role">'+esc(b.note)+'</div>'+
     '</div></div>';
 }
@@ -630,6 +647,24 @@ function renderLineup(){
       'Solo lo nuestro, en orden. Toca <b>🎚️ Todo el cartel</b> para ver todas las actuaciones del sábado.</p>';
   }
   document.getElementById("lineup").innerHTML = html;
+  tickAgenda();
+}
+
+/* reloj en vivo: resalta lo que está en marcha y atenúa lo que ya terminó */
+function tickAgenda(){
+  var now = Date.now(), live = 0;
+  document.querySelectorAll("#lineup .act").forEach(function(el){
+    var s = +el.getAttribute("data-s"), e = +el.getAttribute("data-e");
+    el.classList.remove("past", "live");
+    if(now >= e){ el.classList.add("past"); }
+    else if(now >= s){ el.classList.add("live"); live++; }
+  });
+  var c = document.getElementById("agendaNow");
+  if(c){
+    var d = new Date();
+    var hh = ("0"+d.getHours()).slice(-2), mm = ("0"+d.getMinutes()).slice(-2);
+    c.innerHTML = "🕒 Ahora " + hh + ":" + mm + (live ? " · <b>"+live+" en marcha</b>" : "");
+  }
 }
 
 function setView(v){
@@ -772,6 +807,7 @@ setupWhatsApp();
 setupMapZoom();
 updateStatus();
 setInterval(updateStatus, 60000);
+setInterval(tickAgenda, 30000);
 </script>
 </body>
 </html>
