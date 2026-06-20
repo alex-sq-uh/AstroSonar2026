@@ -33,15 +33,16 @@ transporte) · **Teléfonos** (112, taxi, Fira, TMB + WhatsApp).
 - **`LINEUP`** — array de actuaciones (`name, stage, t, end, fav, role, tag`). Ya tiene el
   **horario OFICIAL del sábado** (set times de la app de Sónar). `t`=inicio, `end`=fin
   ("HH:MM"). El orden de madrugada (00:00–07:00) se calcula solo (función `mins`).
-- **`BREAKS`** — descansos del plan (**21:30 y 01:30**); solo aparecen en ⭐ Nuestra selección,
+- **`BREAKS`** — descansos del plan (**21:30 y 01:30**); aparecen en las dos vistas,
   intercalados por hora.
 - **`ARTISTS`** — fichas de los 6 (The Prodigy, Amelie Lens, Dom Dolla, WhoMadeWho,
   Modeselektor, Gerd Janson b2b Marcel Dettmann).
 - **`GRUPO_WHATSAPP`** — vacío. Pon el número internacional sin signos (ej. `"34611223344"`)
   y aparece el botón directo al chat del grupo.
 
-La vista **⭐ Nuestra selección** es cronológica (los 6 + descansos en orden); **🎚️ Todo el
-cartel** va agrupado por escenario y ordenado por hora.
+Las dos vistas van **ordenadas por hora** (una sola línea temporal) con los **descansos**
+intercalados: **⭐ Nuestra selección** = solo los 6; **🎚️ Todo el cartel** = todas las
+actuaciones del sábado, cada una con su escenario.
 
 ## Datos confirmados (junio 2026, fuentes oficiales + prensa)
 - Sónar 2026 = **18, 19 y 20 jun** en Fira Gran Via. Sábado **17:00 → 07:00**.

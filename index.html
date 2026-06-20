@@ -319,8 +319,8 @@
   <section class="page" id="page-horario">
     <h2 class="sec">🕒 Horario del sábado</h2>
     <div class="notice">
-      <b>Horario oficial del sábado</b> (set times de la app de Sónar, sujetos a cambios de última hora).
-      En <b>⭐ Nuestra selección</b> tienes el plan en orden con los <b>descansos de las 21:30 y 01:30</b>.
+      <b>Horario oficial del sábado, ordenado por hora</b> (set times de la app de Sónar, sujetos a cambios).
+      Con los <b>descansos de las 21:30 y 01:30</b> intercalados. <b>⭐ Nuestra selección</b> filtra solo lo nuestro.
     </div>
     <div class="toggle" role="tablist">
       <button id="tFav" class="on" onclick="setView('fav')">⭐ Nuestra selección</button>
@@ -640,25 +640,16 @@ function breakCard(b){
 }
 
 function renderLineup(){
-  var html = "";
+  /* TODO el horario va ordenado por hora (una sola línea temporal), con los
+     descansos intercalados y el escenario en cada acto. ⭐ filtra solo lo nuestro. */
+  var src = (view === "fav") ? LINEUP.filter(function(a){ return a.fav; }) : LINEUP.slice();
+  var items = src.map(function(a){ return { k:mins(a.t), kind:"act", d:a }; });
+  BREAKS.forEach(function(b){ items.push({ k:mins(b.t), kind:"break", d:b }); });
+  items.sort(function(x, y){ return x.k - y.k; });
+  var html = items.map(function(it){ return it.kind === "break" ? breakCard(it.d) : actCard(it.d, true); }).join("");
   if(view === "fav"){
-    var items = LINEUP.filter(function(a){ return a.fav; }).map(function(a){ return { k:mins(a.t), kind:"act", d:a }; });
-    BREAKS.forEach(function(b){ items.push({ k:mins(b.t), kind:"break", d:b }); });
-    items.sort(function(x,y){ return x.k - y.k; });
-    html = items.map(function(it){ return it.kind === "break" ? breakCard(it.d) : actCard(it.d, true); }).join("");
     html += '<p class="muted" style="font-size:.85rem;text-align:center;margin-top:.7rem">'+
-      'Tu noche en orden, con los descansos. Toca <b>🎚️ Todo el cartel</b> para verlo todo.</p>';
-  } else {
-    STAGE_ORDER.forEach(function(key){
-      var acts = LINEUP.filter(function(a){ return a.stage === key; }).sort(function(x,y){ return mins(x.t) - mins(y.t); });
-      if(!acts.length) return;
-      var st = STAGES[key];
-      var by = st.by ? ' <span class="by">'+esc(st.by)+'</span>' : '';
-      html += '<div class="stage-group">'+
-        '<div class="stage-h">'+esc(st.name)+by+' <span class="zone">'+esc(st.zone)+'</span></div>'+
-        acts.map(function(a){ return actCard(a, false); }).join("")+
-      '</div>';
-    });
+      'Solo lo nuestro, en orden. Toca <b>🎚️ Todo el cartel</b> para ver todas las actuaciones del sábado.</p>';
   }
   document.getElementById("lineup").innerHTML = html;
 }
