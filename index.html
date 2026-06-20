@@ -194,6 +194,20 @@
   .map-svg{width:100%;height:auto;display:block;border-radius:var(--radius);background:var(--surface2);border:1px solid var(--border)}
   .stagebox{cursor:default}
   .stagebox text{font-family:var(--font)}
+  /* miniatura del mapa */
+  .mapthumb{display:block;width:100%;padding:0;border:none;background:none;cursor:zoom-in;position:relative;border-radius:10px;overflow:hidden}
+  .mapthumb img{width:100%;height:auto;display:block;border-radius:10px}
+  .zoomhint{position:absolute;right:.6rem;bottom:.6rem;background:rgba(15,29,68,.85);color:#fff;font-size:.78rem;font-weight:700;padding:.4rem .75rem;border-radius:20px;pointer-events:none}
+  /* visor a pantalla completa con zoom/desplazamiento */
+  .mapviewer{display:none;position:fixed;inset:0;z-index:10001;background:#0b1330;flex-direction:column}
+  .mapviewer.show{display:flex}
+  .mv-bar{display:flex;align-items:center;gap:.6rem;padding:.5rem .8rem;background:var(--primary-deep);color:#fff;flex:0 0 auto}
+  .mv-title{font-weight:800;font-size:.95rem}
+  .mv-ctrls{margin-left:auto;display:flex;gap:.4rem}
+  .mv-ctrls button{width:38px;height:38px;border-radius:9px;border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.10);color:#fff;font-size:1.25rem;font-weight:800;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .mv-ctrls button:hover{background:rgba(255,255,255,.2)}
+  .mv-stage{flex:1;position:relative;overflow:hidden;background:#0b1330;touch-action:none;overscroll-behavior:none}
+  .mv-stage img{position:absolute;top:0;left:0;transform-origin:0 0;will-change:transform;max-width:none;user-select:none;-webkit-user-drag:none}
 
   /* ----- Artistas ----- */
   .artist{display:flex;gap:.9rem}
@@ -331,67 +345,15 @@
 
   <!-- ============ MAPA ============ -->
   <section class="page" id="page-mapa">
-    <h2 class="sec">🗺️ Mapa de zonas</h2>
+    <h2 class="sec">🗺️ Mapa del recinto</h2>
     <p class="muted" style="margin:0 0 .9rem;font-size:.9rem;line-height:1.5">
-      Seis escenarios en Fira Gran Via: tres cubiertos y tres al aire libre. Esquema orientativo para situarte
-      (la distribución exacta puede variar; guíate por la cartelería del recinto).
+      Mapa oficial de Fira Gran Via. <b>Toca para ampliar</b>; luego pellizca (o usa la rueda) para hacer zoom y arrastra para moverte.
     </p>
-    <div class="card">
-      <svg class="map-svg" viewBox="0 0 400 340" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Esquema de zonas del recinto">
-        <!-- recinto -->
-        <rect x="8" y="8" width="384" height="280" rx="16" fill="#ffffff" stroke="#dde3ea" stroke-width="2"/>
-        <!-- cubiertos (interior) -->
-        <g class="stagebox">
-          <rect x="22" y="24" width="166" height="74" rx="10" fill="#eef2fb" stroke="#c7d2ea" stroke-width="1.5"/>
-          <text x="105" y="56" text-anchor="middle" font-size="15" font-weight="800" fill="#1a2b5e">SonarClub</text>
-          <text x="105" y="76" text-anchor="middle" font-size="10.5" fill="#5a6a7a">Cubierto · The Prodigy</text>
-        </g>
-        <g class="stagebox">
-          <rect x="200" y="24" width="84" height="74" rx="10" fill="#eef2fb" stroke="#c7d2ea" stroke-width="1.5"/>
-          <text x="242" y="58" text-anchor="middle" font-size="13" font-weight="800" fill="#1a2b5e">SonarHall</text>
-          <text x="242" y="76" text-anchor="middle" font-size="9.5" fill="#5a6a7a">Cubierto</text>
-        </g>
-        <g class="stagebox">
-          <rect x="296" y="24" width="82" height="74" rx="10" fill="#eef2fb" stroke="#c7d2ea" stroke-width="1.5"/>
-          <text x="337" y="58" text-anchor="middle" font-size="13" font-weight="800" fill="#1a2b5e">SonarLab</text>
-          <text x="337" y="76" text-anchor="middle" font-size="9.5" fill="#5a6a7a">Cubierto</text>
-        </g>
-        <!-- aire libre (exterior) -->
-        <g class="stagebox">
-          <rect x="22" y="110" width="166" height="76" rx="10" fill="#fff6e2" stroke="#f0d89a" stroke-width="1.5"/>
-          <text x="105" y="142" text-anchor="middle" font-size="15" font-weight="800" fill="#1a2b5e">SonarVillage</text>
-          <text x="105" y="162" text-anchor="middle" font-size="10" fill="#8a6a12">Aire libre · Modeselektor · WhoMadeWho</text>
-        </g>
-        <g class="stagebox">
-          <rect x="200" y="110" width="84" height="76" rx="10" fill="#fff6e2" stroke="#f0d89a" stroke-width="1.5"/>
-          <text x="242" y="144" text-anchor="middle" font-size="13" font-weight="800" fill="#1a2b5e">SonarPark</text>
-          <text x="242" y="163" text-anchor="middle" font-size="9.5" fill="#8a6a12">Aire libre</text>
-        </g>
-        <g class="stagebox">
-          <rect x="296" y="110" width="82" height="76" rx="10" fill="#fff6e2" stroke="#f0d89a" stroke-width="1.5"/>
-          <text x="337" y="144" text-anchor="middle" font-size="13" font-weight="800" fill="#1a2b5e">SonarCar</text>
-          <text x="337" y="163" text-anchor="middle" font-size="9.5" fill="#8a6a12">Aire libre</text>
-        </g>
-        <!-- servicios -->
-        <g>
-          <rect x="22" y="200" width="356" height="42" rx="10" fill="#f8fafd" stroke="#dde3ea" stroke-width="1.5"/>
-          <text x="200" y="219" text-anchor="middle" font-size="11" font-weight="700" fill="#5a6a7a">🍔 Comida  ·  🚻 Baños  ·  🛅 Guardarropa  ·  💳 Cajeros  ·  ℹ️ Info / Punto violeta</text>
-          <text x="200" y="234" text-anchor="middle" font-size="9.5" fill="#8a96a8">Repartidos por el recinto</text>
-        </g>
-        <!-- entrada -->
-        <rect x="150" y="256" width="100" height="26" rx="13" fill="#f5c84b" stroke="#d9a82b" stroke-width="1.5"/>
-        <text x="200" y="273" text-anchor="middle" font-size="12" font-weight="800" fill="#1a2b5e">▼ ENTRADA</text>
-        <text x="200" y="304" text-anchor="middle" font-size="11" font-weight="700" fill="#5a6a7a">🚇 Metro L9 Sud · parada “Fira” / “Europa | Fira”</text>
-        <!-- Sónar District -->
-        <rect x="8" y="316" width="384" height="20" rx="10" fill="none"/>
-        <text x="200" y="330" text-anchor="middle" font-size="10.5" fill="#7b5cff" font-weight="700">★ Sónar District — Parc del Fòrum (recinto aparte, junto al mar)</text>
-      </svg>
-      <div class="maplegend">
-        <span><i class="sw" style="background:#eef2fb;border:1px solid #c7d2ea"></i> Cubierto</span>
-        <span><i class="sw" style="background:#fff6e2;border:1px solid #f0d89a"></i> Aire libre</span>
-        <span><i class="sw" style="background:#f5c84b"></i> Entrada</span>
-        <span><i class="sw" style="background:#7b5cff"></i> Fòrum (aparte)</span>
-      </div>
+    <div class="card" style="padding:.5rem">
+      <button class="mapthumb" id="mapOpen" aria-label="Ampliar el mapa del recinto">
+        <img src="mapa.jpg" alt="Mapa del recinto de Sónar 2026 en Fira Barcelona Gran Via" loading="lazy">
+        <span class="zoomhint">🔍 Toca para ampliar</span>
+      </button>
     </div>
     <div class="card">
       <h3 style="margin:0 0 .35rem;color:var(--primary);font-size:1rem">★ Sónar District (Parc del Fòrum)</h3>
@@ -491,6 +453,22 @@
     </div>
   </section>
 
+</div>
+
+<!-- visor del mapa con zoom y desplazamiento -->
+<div class="mapviewer" id="mapViewer" aria-hidden="true">
+  <div class="mv-bar">
+    <span class="mv-title">🗺️ Mapa · Sónar 2026</span>
+    <div class="mv-ctrls">
+      <button id="mvOut" aria-label="Alejar">−</button>
+      <button id="mvReset" aria-label="Ajustar a pantalla">⤢</button>
+      <button id="mvIn" aria-label="Acercar">+</button>
+      <button id="mvClose" aria-label="Cerrar">×</button>
+    </div>
+  </div>
+  <div class="mv-stage" id="mvStage">
+    <img id="mvImg" src="mapa.jpg" alt="Mapa del recinto de Sónar 2026" draggable="false">
+  </div>
 </div>
 
 <footer>
@@ -717,10 +695,81 @@ document.querySelectorAll("[data-go]").forEach(function(a){
   a.addEventListener("click", function(e){ e.preventDefault(); showPage(a.dataset.go); });
 });
 
+/* ---- visor de mapa con zoom y desplazamiento ---- */
+function setupMapZoom(){
+  var viewer = document.getElementById("mapViewer");
+  var stage  = document.getElementById("mvStage");
+  var img    = document.getElementById("mvImg");
+  if(!viewer) return;
+  var scale=1, minScale=1, maxScale=6, tx=0, ty=0, natW=0, natH=0;
+
+  function apply(){ img.style.transform = "translate("+tx+"px,"+ty+"px) scale("+scale+")"; }
+  function clampPan(){
+    var sw=stage.clientWidth, sh=stage.clientHeight, w=natW*scale, h=natH*scale;
+    tx = (w<=sw) ? (sw-w)/2 : Math.min(0, Math.max(sw-w, tx));
+    ty = (h<=sh) ? (sh-h)/2 : Math.min(0, Math.max(sh-h, ty));
+  }
+  function fit(){
+    if(!natW){ natW=img.naturalWidth||1; natH=img.naturalHeight||1; }
+    var sw=stage.clientWidth, sh=stage.clientHeight;
+    minScale = Math.min(sw/natW, sh/natH);
+    scale = minScale; clampPan(); apply();
+  }
+  function zoomAt(cx, cy, factor){
+    var ns = Math.min(maxScale, Math.max(minScale, scale*factor));
+    if(ns === scale) return;
+    var f = ns/scale;
+    tx = cx-(cx-tx)*f; ty = cy-(cy-ty)*f; scale = ns; clampPan(); apply();
+  }
+  function open(){
+    viewer.classList.add("show"); viewer.setAttribute("aria-hidden","false");
+    document.body.style.overflow = "hidden";
+    var go = function(){ natW=img.naturalWidth; natH=img.naturalHeight; fit(); };
+    if(img.complete && img.naturalWidth){ go(); } else { img.onload = go; }
+    setTimeout(fit, 60);
+  }
+  function close(){ viewer.classList.remove("show"); viewer.setAttribute("aria-hidden","true"); document.body.style.overflow = ""; }
+
+  document.getElementById("mapOpen").addEventListener("click", open);
+  document.getElementById("mvClose").addEventListener("click", close);
+  document.getElementById("mvIn").addEventListener("click", function(){ zoomAt(stage.clientWidth/2, stage.clientHeight/2, 1.5); });
+  document.getElementById("mvOut").addEventListener("click", function(){ zoomAt(stage.clientWidth/2, stage.clientHeight/2, 1/1.5); });
+  document.getElementById("mvReset").addEventListener("click", fit);
+  document.addEventListener("keydown", function(e){ if(e.key === "Escape" && viewer.classList.contains("show")) close(); });
+  window.addEventListener("resize", function(){ if(viewer.classList.contains("show")) fit(); });
+
+  stage.addEventListener("wheel", function(e){ e.preventDefault(); var r=stage.getBoundingClientRect(); zoomAt(e.clientX-r.left, e.clientY-r.top, e.deltaY<0 ? 1.18 : 1/1.18); }, {passive:false});
+  stage.addEventListener("dblclick", function(e){ var r=stage.getBoundingClientRect(); if(scale > minScale*1.05){ fit(); } else { zoomAt(e.clientX-r.left, e.clientY-r.top, 2.4); } });
+
+  var pts={}, lastX=0, lastY=0, prevDist=0, prevMid=null;
+  function keys(){ return Object.keys(pts); }
+  function midOf(){ var k=keys(); var a=pts[k[0]], b=pts[k[1]]; return {x:(a.x+b.x)/2, y:(a.y+b.y)/2}; }
+  function distOf(){ var k=keys(); var a=pts[k[0]], b=pts[k[1]]; return Math.hypot(a.x-b.x, a.y-b.y); }
+  stage.addEventListener("pointerdown", function(e){ stage.setPointerCapture(e.pointerId); pts[e.pointerId]={x:e.clientX,y:e.clientY};
+    var n=keys().length;
+    if(n===1){ lastX=e.clientX; lastY=e.clientY; }
+    else if(n===2){ prevDist=distOf(); prevMid=midOf(); }
+  });
+  stage.addEventListener("pointermove", function(e){ if(!pts[e.pointerId]) return; pts[e.pointerId]={x:e.clientX,y:e.clientY};
+    var n=keys().length;
+    if(n>=2){
+      var nd=distOf(), nm=midOf(), r=stage.getBoundingClientRect();
+      if(prevDist>0){ zoomAt(nm.x-r.left, nm.y-r.top, nd/prevDist); }
+      if(prevMid){ tx += (nm.x-prevMid.x); ty += (nm.y-prevMid.y); clampPan(); apply(); }
+      prevDist=nd; prevMid=nm;
+    } else {
+      tx += e.clientX-lastX; ty += e.clientY-lastY; lastX=e.clientX; lastY=e.clientY; clampPan(); apply();
+    }
+  });
+  function up(e){ if(pts[e.pointerId]) delete pts[e.pointerId]; prevDist=0; prevMid=null; var k=keys(); if(k.length===1){ lastX=pts[k[0]].x; lastY=pts[k[0]].y; } }
+  stage.addEventListener("pointerup", up); stage.addEventListener("pointercancel", up);
+}
+
 /* ---- init ---- */
 renderLineup();
 renderArtists();
 setupWhatsApp();
+setupMapZoom();
 updateStatus();
 setInterval(updateStatus, 60000);
 </script>
